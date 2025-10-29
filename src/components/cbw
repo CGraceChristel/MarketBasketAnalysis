@@ -1,0 +1,71 @@
+import React, { useState } from 'react';
+import {
+  Paper,
+  Typography,
+  TextField,
+  Button,
+  List,
+  ListItem,
+  ListItemText
+} from '@mui/material';
+
+export default function ChatbotWidget() {
+  const [question, setQuestion] = useState('');
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const handleAsk = async () => {
+    if (!question.trim()) return;
+    setLoading(true);
+    setResults([]);
+    try {
+      const response = await fetch("http://localhost:5000/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: userInput })
+    });
+    const data = await response.json();
+    setAnswer(data.answer);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Paper sx={{ p: 2 }}>
+      <Typography variant="h6">Chatbot (Dataset QA)</Typography>
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        Ask questions about your dataset.
+      </Typography>
+
+      <TextField
+        fullWidth
+        label="Ask a question"
+        value={question}
+        onChange={(e) => setQuestion(e.target.value)}
+        sx={{ mt: 2 }}
+      />
+      <Button
+        variant="contained"
+        onClick={handleAsk}
+        sx={{ mt: 2 }}
+        disabled={loading}
+      >
+        {loading ? 'Thinking...' : 'Ask'}
+      </Button>
+
+      <List sx={{ mt: 2 }}>
+        {results.map((r, i) => (
+          <ListItem key={i}>
+            <ListItemText
+              primary={`Score: ${r.score.toFixed(3)}`}
+              secondary={JSON.stringify(r.record, null, 2)}
+            />
+          </ListItem>
+        ))}
+      </List>
+    </Paper>
+  );
+}
